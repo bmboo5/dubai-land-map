@@ -308,3 +308,78 @@ document.body.appendChild(h);const upd=()=>{h.style.display=map.getZoom()<14?'bl
     document.getElementById('side').scrollTo({ top: D.offsetTop - 10, behavior: 'smooth' });
   }
 })();
+
+// ---------- data.dubai (DDA open API): metro/tram stations + area sale prices ----------
+(() => {
+  let STN = [], PRICES = new Map();
+  // DM community number -> DLD area name (built from the official land registry)
+  const DLD_AREA = {"424":"Al Warqa Fourth","645":"Wadi Al Safa 3","616":"Nad Al Shiba Third","914":"Madinat Hind 4","282":"Al Khawaneej Second","682":"Al Hebiah Fourth","686":"Me'Aisem Second","513":"Saih Shuaib 1","672":"Al Barshaa South Second","921":"Al Yelayiss 1","683":"Al Hebiah Fifth","369":"Al Goze Industrial Fourth","665":"Wadi Al Safa 7","591":"Jabal Ali First","303":"World Islands","626":"Nadd Hessa","648":"Wadi Al Safa 5","416":"Nad Al Hamar","393":"Al Thanyah Fifth","664":"Wadi Al Safa 6","621":"Al Warsan First","617":"Nad Al Shiba Fourth","334":"Al Satwa","132":"Al Waheda","598":"Dubai Investment Park First","516":"Jabal Ali Industrial Third","117":"Al Mararr","376":"Al Barsha Second","681":"Al Barsha South Fourth","375":"Al Barsha Third","266":"Al Mizhar Third","711":"Al Aweer First","423":"Al Warqa Third","811":"Al Warsan Third","333":"Al Bada","915":"Al Yufrah 1","354":"Al Goze First","677":"Al Hebiah Sixth","381":"Palm Jumeirah","101":"Palm Deira","961":"Madinat Latifa","511":"Hessyan First","394":"Al Thanayah Fourth","631":"Hadaeq Sheikh Mohammed Bin Rashid","671":"Al Barshaa South First","624":"Warsan Fourth","373":"Al Barsha First","646":"Wadi Al Safa 4","347":"Al Merkadh","241":"Al Nahda Second","114":"Al Buteen","618":"Nad Al Shiba First","613":"Ras Al Khor Industrial Second","501":"Palm Jabal Ali","612":"Ras Al Khor Industrial First","643":"Wadi Al Safa 2","265":"AL MIZHAR FOURTH","913":"Madinat Hind 3","422":"Al Warqa Second","365":"Al Goze Industrial Second","281":"Al Khawaneej First","213":"Nad Shamma","597":"Dubai Investment Park Second","116":"Eyal Nasser","126":"Abu Hail","676":"Al Hebiah Third","521":"Madinat Al Mataar","366":"Um Suqaim Third","262":"Al Mizhar First","362":"Um Suqaim Second","925":"Al Yelayiss 5","127":"Hor Al Anz","611":"Bukadra","891":"Hatta","252":"Mushrif","685":"Me'Aisem First","323":"Al Jafliya","251":"Mirdif","216":"Al Rashidiya","388":"Al Thanyah Third","814":"Al Rowaiyah Third","531":"Saih Shuaib 2","332":"Jumeirah First","367":"Um Al Sheif","359":"Al Goze Fourth","271":"Wadi Al Amardi","129":"Port Saeed","615":"Nad Al Shiba Second","356":"Um Suqaim First","124":"Al Murqabat","312":"Al Suq Al Kabeer","264":"Muhaisanah Second","372":"Al Safouh First","599":"Jabal Ali Industrial First","227":"Al Twar Second","226":"Al Twar First","234":"Al Twar Fourth","123":"Al Muteena","311":"Shandagha","263":"Al Mizhar Second","900":"Al Ruwayyah","355":"Ghadeer Al tair","346":"Business Bay","931":"Al Lusaily","325":"Zaabeel First","134":"Al Mamzer","684":"Al Barsha South Fifth","261":"Muhaisanah First","119":"Al Rega","318":"Al Karama","247":"Al Qusais Industrial Fourth","812":"Al Rowaiyah First","533":"Saih Shuaib 4","412":"Al Kheeran","233":"AL TWAR FIFTH","321":"Madinat Dubai Almelaheyah","317":"Mankhool","675":"Al Hebiah Second","228":"Al Twar Third","368":"Al Goze Industrial Third","363":"Al Manara","343":"Al Wasl","917":"Al Marmoom","242":"Al Qusais Industrial First","357":"Al Saffa Second","112":"Al Ras","431":"AL Athbah","335":"Trade Center First","133":"Hor Al Anz East","945":"Al Faga'A","721":"Al Aweer Second","345":"Burj Khalifa","122":"Al Baraha","352":"Jumeirah Third","922":"Al Yelayiss 2","364":"Al Goze Industrial First","326":"Al Jadaf","912":"Madinat Hind 2","314":"Um Hurair First","731":"Lehbab First","316":"Al Raffa","245":"Muhaisanah Fourth","383":"Al Thanyah First","244":"Muhaisanah Third","113":"Al Dhagaya","342":"Jumeirah Second","337":"Zaabeel Second","622":"Al Warsan Second","215":"Um Ramool","987":"Al Layan1","248":"Al Qusais Industrial Fifth","118":"Naif","813":"Al Rowaiyah Second","392":"Marsa Dubai","600":"Nad Al Shiba","421":"Al Warqa First","831":"Lehbab Second","841":"Margham","673":"Al Barshaa South Third","231":"Al Nahda First","924":"Al Yelayiss 4","243":"Al Qusais Industrial Second","302":"Island 2","384":"Al Thanyah Second","111":"Al-Cornich","214":"Al Garhoud","353":"Al Saffa First","415":"Al Khairan First","322":"Al Hudaiba","283":"Al Eyas","674":"Al Hebiah First","313":"Al Hamriya","284":"Al Ttay","232":"AL QUSAIS","315":"Um Hurair Second","382":"Al Safouh Second","857":"Muragab","115":"Al Sabkha","736":"Nazwah","425":"Al Warqa Fifth","500":"Jabal Ali","614":"Ras Al Khor Industrial Third","128":"Al Khabeesi","246":"Al Qusais Industrial Third","221":"Dubai International Airport","125":"Rega Al Buteen","532":"Saih Shuaib 3","358":"Al Goze Third","319":"Oud Metha","911":"Madinat Hind 1","824":"Umm Addamin","951":"Saih Alsalam","518":"Jabal Ali Industrial Second","593":"Jabal Ali Third","845":"Al Maha","336":"Trade Center Second","941":"Grayteesah","413":"Ras Al Khor","971":"Saih Aldahal","861":"Yaraah","967":"Ghadeer Barashy","268":"OUD AL MUTEENA","919":"Al Yufrah 4","121":"Cornich Deira","267":"Muhaisanah Fifth","324":"Al Kifaf","981":"Mugatrah","847":"Um Esalay","512":"Hessyan Second","956":"Al Hathmah","594":"Mena Jabal Ali","835":"Um Almoameneen","991":"Hafair","975":"Al Oshoosh","131":"Al Hamriya Port","923":"Al Yelayiss 3","821":"Mereiyeel","727":"Al Wohoosh","851":"Remah","826":"Le Hemaira","988":"Al Layan 2","304":"Jumeira Island 2","592":"Jabal Ali Second","735":"Al Meryal","888":"Universe Islands","978":"Saih Shuaelah","724":"Anakhali","502":"Al Wajehah Al Bhariyah"};
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const LINE = { red: '#D62828', green: '#2A9D8F', tram: '#E9A23B' };
+  const lineColor = s => s.kind === 'tram' ? LINE.tram : (/green/i.test(s.line || '') ? LINE.green : LINE.red);
+  const km = (a, b, c, d) => { const R = 6371, x = (c - a) * Math.PI / 180, y = (d - b) * Math.PI / 180;
+    const h = Math.sin(x / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(y / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h)); };
+
+  async function load() {
+    try {
+      const [s, p] = await Promise.all([
+        sb.from('transit_stations').select('id,kind,name_en,name_ar,line,lat,lng').limit(1000),
+        sb.from('area_prices').select('area_name,property_type,deals,median_ppsqm,period_to').limit(5000),
+      ]);
+      STN = (s.data || []).filter(r => r.lat && r.lng);
+      for (const r of p.data || []) {
+        const k = norm(r.area_name);
+        if (!PRICES.has(k)) PRICES.set(k, []);
+        PRICES.get(k).push(r);
+      }
+    } catch (e) { return; }
+    if (!STN.length) return;
+    const add = () => {
+      if (map.getSource('stn')) return;
+      map.addSource('stn', { type: 'geojson', attribution: 'Stations © RTA via data.dubai', data: { type: 'FeatureCollection',
+        features: STN.map((r, i) => ({ type: 'Feature', id: i, geometry: { type: 'Point', coordinates: [r.lng, r.lat] },
+          properties: { c: lineColor(r), n: r.name_ar || r.name_en || '', t: r.kind === 'tram' ? 'ترام' : 'مترو' } })) } });
+      map.addLayer({ id: 'stn-c', type: 'circle', source: 'stn', minzoom: 9, paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3, 13, 6, 16, 9],
+        'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+      map.addLayer({ id: 'stn-l', type: 'symbol', source: 'stn', minzoom: 12.5,
+        layout: { 'text-field': ['concat', ['get', 't'], ' · ', ['get', 'n']], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+        paint: { 'text-color': '#1c2533', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      map.on('click', 'stn-c', e => {
+        const p = e.features[0].properties;
+        new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
+          .setHTML(`<b>${esc(p.t)}</b> · ${esc(p.n)}`).addTo(map);
+      });
+      map.on('mouseenter', 'stn-c', () => map.getCanvas().style.cursor = 'pointer');
+      map.on('mouseleave', 'stn-c', () => map.getCanvas().style.cursor = '');
+    };
+    map.loaded() ? add() : map.on('load', add);
+  }
+  load();
+
+  // Extra section on the plot card: area prices + nearest station
+  const prevCard = plotCard;
+  plotCard = function (i) {
+    prevCard(i);
+    try {
+      const f = featByNum.get(PL.c[i]); if (!f) return;
+      const p = f.properties, rows = [];
+      const pr = PRICES.get(norm(DLD_AREA[PL.c[i]] || p.en)) || [];
+      for (const r of pr.sort((a, b) => b.deals - a.deals).slice(0, 4)) {
+        rows.push(`<tr><td>${esc(r.property_type)}</td><td>${fmt(Math.round(r.median_ppsqm / 10.7639))} درهم/قدم · ${fmt(r.deals)} صفقة</td></tr>`);
+      }
+      if (STN.length) {
+        const b = bbox(f.geometry), cy = (b[0][1] + b[1][1]) / 2, cx = (b[0][0] + b[1][0]) / 2;
+        let best = null;
+        for (const s of STN) { const d = km(cy, cx, s.lat, s.lng); if (!best || d < best.d) best = { d, s }; }
+        if (best) rows.push(`<tr><td>أقرب ${best.s.kind === 'tram' ? 'ترام' : 'مترو'} للمنطقة</td><td>${esc(best.s.name_ar || best.s.name_en)} · ${best.d.toFixed(1)} كم</td></tr>`);
+      }
+      if (!rows.length) return;
+      const html = `<div class="lbl" style="margin-top:14px;color:#0F6E73">⑨ أسعار المنطقة (12 شهر${pr[0] && pr[0].period_to ? ' حتى ' + pr[0].period_to : ''})</div><table>${rows.join('')}</table>
+        <div class="note" style="margin-top:6px;font-size:11px">المصدر: Dubai Land Department و RTA عن طريق data.dubai. وسيط سعر القدم من صفقات البيع المسجلة.</div>`;
+      const back = document.getElementById('back');
+      back ? back.insertAdjacentHTML('beforebegin', html) : document.getElementById('detail').insertAdjacentHTML('beforeend', html);
+    } catch (e) {}
+  };
+})();
